@@ -29,6 +29,16 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
         with:
           gradle-version: 8.7
+                - name: Build debug APK
+        shell: bash
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          gradle assembleDebug --no-daemon --console=plain > build.log 2>&1 || {
+            echo "===== ERORI ====="
+            grep -E "^e: " build.log | sed -E 's#file://##; s#.*/src/main/java/##' | head -30
+            echo "===== SFARSIT ====="
+            exit 1
+          }
       - name: Build debug APK
         shell: bash
         working-directory: ${{ env.PROJECT_DIR }}
